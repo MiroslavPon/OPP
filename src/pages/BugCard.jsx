@@ -29,7 +29,7 @@ function BugCard({ bugs, software, user, onBugUpdated }) {
     setBusy(true);
     setError('');
     try {
-      const res = await fetch(`http://localhost:3001/api/bugs/${bug.id}`, {
+      const res = await fetch(`/api/bugs/${bug.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'X-User-Id': String(user.id) },
         body: JSON.stringify({ software_id: Number(softwareId) }),
@@ -48,7 +48,7 @@ function BugCard({ bugs, software, user, onBugUpdated }) {
     setBusy(true);
     setError('');
     try {
-      const res = await fetch(`http://localhost:3001/api/bugs/${bug.id}/transition`, {
+      const res = await fetch(`/api/bugs/${bug.id}/transition`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-User-Id': String(user.id) },
         body: JSON.stringify({ action }),

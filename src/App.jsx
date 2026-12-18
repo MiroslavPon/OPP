@@ -14,8 +14,8 @@ function App() {
   useEffect(() => {
     if (user) {
       Promise.all([
-        fetch('http://localhost:3001/api/bugs').then(res => res.json()),
-        fetch('http://localhost:3001/api/software').then(res => res.json()),
+        fetch('/api/bugs').then(res => res.json()),
+        fetch('/api/software').then(res => res.json()),
       ])
         .then(([bugsData, softwareData]) => {
           setBugs(bugsData);

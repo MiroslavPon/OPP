@@ -20,7 +20,7 @@ function SoftwareList({ software, bugs, user, onSoftwareCreated }) {
     setBusy(true);
     setError('');
     try {
-      const res = await fetch('http://localhost:3001/api/software', {
+      const res = await fetch('/api/software', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-User-Id': String(user.id) },
         body: JSON.stringify({ name }),

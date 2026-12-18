@@ -1,0 +1,84 @@
+import { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import SoftwareList from './pages/SoftwareList';
+import BugList from './pages/BugList';
+import BugCard from './pages/BugCard';
+import Login from './pages/Login';
+import NewBug from './pages/NewBug';
+
+function App() {
+  const [bugs, setBugs] = useState([]);
+  const [software, setSoftware] = useState([]);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    if (user) {
+      Promise.all([
+        fetch('http://localhost:3001/api/bugs').then(res => res.json()),
+        fetch('http://localhost:3001/api/software').then(res => res.json()),
+      ])
+        .then(([bugsData, softwareData]) => {
+          setBugs(bugsData);
+          setSoftware(softwareData);
+        })
+        .catch(err => console.error('Ошибка загрузки данных', err));
+    }
+  }, [user]);
+
+  if (!user) {
+    return <Login onLogin={setUser} />;
+  }
+
+  return (
+    <BrowserRouter>
+      <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
+          <nav>
+            <Link to="/">Список ПО</Link>
+          </nav>
+          <div>
+            {user.name} ({user.role})
+            <button onClick={() => setUser(null)} style={{ marginLeft: '10px' }}>Выйти</button>
+          </div>
+        </div>
+
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <SoftwareList
+                software={software}
+                bugs={bugs}
+                user={user}
+                onSoftwareCreated={(sw) => setSoftware(prev => [...prev, sw])}
+              />
+            }
+          />
+          <Route path="/software/:id" element={<BugList software={software} bugs={bugs} />} />
+          <Route
+            path="/bugs/new"
+            element={
+              <NewBug
+                software={software}
+                onBugCreated={(bug) => setBugs(prev => [bug, ...prev])}
+              />
+            }
+          />
+          <Route
+            path="/bugs/:id"
+            element={
+              <BugCard
+                bugs={bugs}
+                software={software}
+                user={user}
+                onBugUpdated={(bug) => setBugs(prev => prev.map(b => b.id === bug.id ? bug : b))}
+              />
+            }
+          />
+        </Routes>
+      </div>
+    </BrowserRouter>
+  );
+}
+
+export default App;

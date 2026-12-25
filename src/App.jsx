@@ -6,10 +6,30 @@ import BugCard from './pages/BugCard';
 import Login from './pages/Login';
 import NewBug from './pages/NewBug';
 
+const STORAGE_KEY = 'bugtracker-user';
+
+function loadUser() {
+  try {
+    const u = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return u && u.id && u.name && u.role ? u : null;
+  } catch {
+    return null;
+  }
+}
+
 function App() {
   const [bugs, setBugs] = useState([]);
   const [software, setSoftware] = useState([]);
-  const [user, setUser] = useState(null);
+  const [user, setUserState] = useState(loadUser);
+
+  const setUser = (u) => {
+    setUserState(u);
+    try {
+      if (u) localStorage.setItem(STORAGE_KEY, JSON.stringify(u));
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {
+    }
+  };
 
   useEffect(() => {
     if (user) {

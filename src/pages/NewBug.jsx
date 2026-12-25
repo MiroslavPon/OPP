@@ -13,12 +13,13 @@ function NewBug({ software, onBugCreated }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const stepsArray = steps.split('\n').map(s => s.trim()).filter(Boolean);
+    const cleanTitle = title.trim();
 
     if (!softwareId) {
       alert('Выберите ПО');
       return;
     }
-    if (!title || stepsArray.length === 0) {
+    if (!cleanTitle || stepsArray.length === 0) {
       alert('Нужны заголовок и хотя бы один шаг');
       return;
     }
@@ -28,8 +29,8 @@ function NewBug({ software, onBugCreated }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title,
-          description,
+          title: cleanTitle,
+          description: description.trim(),
           steps: stepsArray,
           priority,
           software_id: Number(softwareId),
@@ -64,7 +65,7 @@ function NewBug({ software, onBugCreated }) {
 
         <div style={{ marginBottom: '12px' }}>
           <label>Заголовок</label><br />
-          <input value={title} onChange={e => setTitle(e.target.value)} style={{ width: '100%', padding: '8px' }} />
+          <input value={title} maxLength={200} onChange={e => setTitle(e.target.value)} style={{ width: '100%', padding: '8px' }} />
         </div>
 
         <div style={{ marginBottom: '12px' }}>

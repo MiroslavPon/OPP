@@ -63,20 +63,29 @@ app.get('/api/bugs/:id', async (req, res) => {
 });
 
 app.post('/api/bugs', async (req, res) => {
-  const { title, description, steps, priority, software_id } = req.body;
-  if (!title || !Array.isArray(steps) || steps.length === 0) {
+  const { priority, software_id } = req.body;
+  const title = typeof req.body.title === 'string' ? req.body.title.trim() : '';
+  const description = typeof req.body.description === 'string' ? req.body.description.trim() : '';
+  const steps = Array.isArray(req.body.steps)
+    ? req.body.steps.filter((s) => typeof s === 'string').map((s) => s.trim()).filter(Boolean)
+    : [];
+  if (!title || steps.length === 0) {
     return res.status(400).json({ error: 'Нужны заголовок и шаги' });
+  }
+  if (title.length > 200) {
+    return res.status(400).json({ error: 'Заголовок не длиннее 200 символов' });
   }
   if (!(await softwareExists(software_id))) {
     return res.status(400).json({ error: 'Нужно выбрать существующее ПО' });
   }
   const info = await run(
     'INSERT INTO bugs (title, description, steps, priority, software_id) VALUES (?, ?, ?, ?, ?)',
-    [title, description || '', JSON.stringify(steps), priority || 'Medium', int(software_id)]
+    [title, description, JSON.stringify(steps), priority || 'Medium', int(software_id)]
   );
   res.status(201).json(toBug(await getBug(info.lastInsertRowid)));
 });
 
+// Перенести баг в другое ПО
 app.patch('/api/bugs/:id', async (req, res) => {
   if (!(await getUser(req))) return res.status(401).json({ error: 'Требуется вход' });
   const bug = await getBug(int(req.params.id));
@@ -119,6 +128,7 @@ app.post('/api/bugs/:id/transition', async (req, res) => {
   }
   res.json(toBug(await getBug(bug.id)));
 });
+
 
 const DIST = path.join(__dirname, '..', 'dist');
 if (fs.existsSync(DIST)) {

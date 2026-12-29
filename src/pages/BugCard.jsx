@@ -65,9 +65,9 @@ function BugCard({ bugs, software, user, onBugUpdated }) {
 
   return (
     <div>
-      <Link to={`/software/${bug.software_id}`} style={{ color: '#2563eb' }}>← Назад к списку багов</Link>
+      <Link to={`/software/${bug.software_id}`} style={{ display: 'inline-block', padding: '8px 14px', margin: '-8px -14px', color: '#2563eb' }}>← Назад к списку багов</Link>
 
-      <h1 style={{ marginTop: '10px' }}>#{bug.id} {bug.title}</h1>
+      <h1 style={{ marginTop: '10px', fontSize: '32px', lineHeight: 1.25, letterSpacing: 'normal', overflowWrap: 'anywhere' }}>#{bug.id} {bug.title}</h1>
       <span style={{ ...STATUS_COLORS[bug.status], padding: '4px 10px', borderRadius: '12px', fontSize: '14px' }}>
         {bug.status}
       </span>
